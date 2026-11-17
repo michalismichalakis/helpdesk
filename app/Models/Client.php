@@ -14,9 +14,11 @@ class Client extends Model
     protected $fillable = [
         'name',
         'email',
-        'company',
     ];
 
+    public function users(): HasMany {
+        return $this->hasMany(User::class);
+    }
     public function tickets(): HasMany {
         return $this->hasMany(Ticket::class);
     }
