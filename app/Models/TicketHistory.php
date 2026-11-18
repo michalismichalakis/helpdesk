@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TicketHistory extends Model
 {
-    pulic const UPDATED_AT = null;
+    public const UPDATED_AT = null;
 
     protected $fillable = [
         'user_id',
-        'field';
+        'field',
         'old',
         'new',
     ];

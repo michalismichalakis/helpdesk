@@ -42,4 +42,12 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function admin(): static {
+        return $this->state(fn () => ['role' => 'admin']);
+    }
+
+    public function agent(): static {
+        return $this->state( fn () => ['role' => 'agent']);
+    }
 }
