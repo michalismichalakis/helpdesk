@@ -8,6 +8,8 @@ import { useState } from 'react';
 export default function AuthenticatedLayout({ header, children }) {
     const user = usePage().props.auth.user;
 
+    const { flash } = usePage().props;
+
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
 
@@ -29,6 +31,12 @@ export default function AuthenticatedLayout({ header, children }) {
                                     active={route().current('dashboard')}
                                 >
                                     Dashboard
+                                </NavLink>
+                                <NavLink
+                                    href={route('tickets.index')}
+                                    active={route().current('tickets.*')}
+                                >
+                                    {user.role === 'client' ? 'My tickets' : 'Tickets'}
                                 </NavLink>
                             </div>
                         </div>
@@ -134,6 +142,12 @@ export default function AuthenticatedLayout({ header, children }) {
                         >
                             Dashboard
                         </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('tickets.index')}
+                            active={route().current('tickets.*')}
+                        >
+                            {user.role === 'client' ? 'My tickets' : 'Tickets'}
+                        </ResponsiveNavLink>
                     </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">
@@ -170,7 +184,13 @@ export default function AuthenticatedLayout({ header, children }) {
                 </header>
             )}
 
-            <main>{children}</main>
+            {flash?.success && (
+                <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                    <div className="rounded-md bg-green-50 p-4 text-sm text-green-800">{flash.success}</div>
+            </div>
+)}
+
+<main>{children}</main>
         </div>
     );
 }

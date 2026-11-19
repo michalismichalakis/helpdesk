@@ -30,7 +30,7 @@ class Ticket extends Model
     public function creator(): BelongsTo {
         return $this->belongsTo(User::class, 'created_by');
     }
-    public function asignee(): BelongsTo {
+    public function assignee(): BelongsTo {
         return $this->belongsTo(User::class, 'assigned_to');
     }
 

@@ -45,4 +45,7 @@ class User extends Authenticatable
     public function isAgent(): bool {
         return $this->role === 'agent';
     }
+    public function isClient(): bool {
+        return $this->role === 'client';
+    }
 }
