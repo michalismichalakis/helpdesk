@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained();
             $table->string('original_name');
             $table->string('path');
-            $table->string('mime_type');
+            $table->string('type');
             $table->unsignedBigInteger('size');
             $table->timestamps();
         });

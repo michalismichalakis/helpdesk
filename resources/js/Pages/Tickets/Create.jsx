@@ -3,7 +3,7 @@ import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, router, Link } from '@inertiajs/react';
 
 const label = (value) => value.charAt(0).toUpperCase() + value.slice(1).replace('_', ' ');
 
@@ -68,6 +68,9 @@ export default function Create({ categories }) {
 
                         <PrimaryButton disabled={processing}>Create ticket</PrimaryButton>
                     </form>
+                    <Link href={route('tickets.index')} className="text-sm text-indigo-600 hover:underline">
+                        ← Back
+                    </Link>
                 </div>
             </div>
         </AuthenticatedLayout>

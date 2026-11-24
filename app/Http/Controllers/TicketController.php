@@ -7,6 +7,9 @@ use App\Models\Ticket;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Http\Requests\StoreTicketRequest;
+use App\Http\Requests\UpdateTicketRequest;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class TicketController extends Controller
 {
@@ -19,8 +22,7 @@ class TicketController extends Controller
 
         $tickets = Ticket::query()->with(['client:id,name', 'assignee:id,name'])
         ->when($user->isClient(), fn ($q) => $q->where('client_id', $user->client_id))
-        ->when($user->isAgent(), fn ($q) => $q->where('asigned_to', $user->id))
-        ->latest()->paginate(10);
+        ->when($user->isAgent(), fn ($q) => $q->where('assigned_to', $user->id))->latest()->paginate(10);
 
         return Inertia::render('Tickets/Index',['tickets' => $tickets,]);
     }
@@ -53,25 +55,56 @@ class TicketController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Ticket $ticket)
+    public function show(Ticket $ticket, Request $request)
     {
-        //
+        $user = $request->user();
+        $ticket->load(['client:id,name', 'assignee:id,name']);
+
+        return inertia('Tickets/Show', ['ticket' =>$ticket,]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Ticket $ticket)
+    public function edit(Ticket $ticket, Request $request)
     {
-        //
+        Gate::authorize('update', $ticket);
+
+        $ticket->load(['client:id,name', 'assignee:id,name']);
+
+        return inertia('Tickets/Edit', [
+            'ticket'     => $ticket,
+            'statuses'   => Ticket::STATUSES,
+            'priorities' => Ticket::PRIORITIES,
+            'categories' => Ticket::CATEGORIES,
+            'agents'     => $request->user()->can('assign', $ticket)
+                ? User::where('role', 'agent')->orderBy('name')->get(['id', 'name'])
+                : [],
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Ticket $ticket)
+    public function update(UpdateTicketRequest $request, Ticket $ticket)
     {
-        //
+        $data = $request->validated();
+        $user = $request->user();
+
+        foreach (['status', 'assigned_to'] as $field){
+            if(array_key_exists($field, $data) && (string) $ticket->$field !== (string) $data[$field]) {
+                $ticket->histories()->create([
+                    'user_id' => $user->id,
+                    'field' => $field,
+                    'old' => $ticket->$field,
+                    'new' => $data[$field],
+                ]);
+            }
+        }
+
+        $ticket->forceFill($data)->save();
+
+        return redirect()->route('tickets.show', $ticket)->with('success', 'Ticket updated.');
     }
 
     /**

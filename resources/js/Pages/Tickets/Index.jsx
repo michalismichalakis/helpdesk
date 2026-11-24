@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 
 const statusColors = {
     open: 'bg-blue-100 text-blue-800',
@@ -94,7 +94,7 @@ export default function Index({ tickets }) {
                                 )}
 
                                 {tickets.data.map((t) => (
-                                    <tr key={t.id} className="hover:bg-gray-50">
+                                    <tr key={t.id} onClick={() => router.visit(route('tickets.show', t.id))} className="cursor-pointer hover:bg-gray-50">
                                         <td className="px-4 py-3 text-gray-500">{t.id}</td>
                                         <td className="px-4 py-3 font-medium">{t.title}</td>
                                         {!isClient && <td className="px-4 py-3">{t.client?.name}</td>}
