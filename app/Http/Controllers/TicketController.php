@@ -57,10 +57,29 @@ class TicketController extends Controller
      */
     public function show(Ticket $ticket, Request $request)
     {
-        $user = $request->user();
-        $ticket->load(['client:id,name', 'assignee:id,name']);
+       Gate::authorize('view', $ticket);
 
-        return inertia('Tickets/Show', ['ticket' =>$ticket,]);
+        $ticket->load([
+            'client:id,name',
+            'assignee:id,name',
+            'histories.user:id,name',
+        ]);
+        $comments = $ticket->comments()
+            ->with('user:id,name')
+            ->paginate(3);
+
+        $userIds = $ticket->histories
+            ->where('field', 'assigned_to')
+            ->flatMap(fn ($h) => [$h->old, $h->new])
+            ->filter()
+            ->unique();
+
+        return inertia('Tickets/Show', [
+            'ticket'    => $ticket,
+            'comments'  => $comments,
+            'userNames' => User::whereIn('id', $userIds)->pluck('name', 'id'),
+            'canUpdate' => $request->user()->can('update', $ticket),
+        ]);
     }
 
     /**

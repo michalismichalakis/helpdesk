@@ -20,7 +20,7 @@ class TicketHistory extends Model
     public function ticket(): BelongsTo {
         return $this->belongsTo(Ticket::class);        
     }
-    public function user(): Belongst {
+    public function user(): Belongsto {
         return $this->belongsTo(User::class);
     }
 }
