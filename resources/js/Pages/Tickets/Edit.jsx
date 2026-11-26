@@ -33,8 +33,11 @@ export default function Edit({ ticket ,categories, agents, statuses, priorities 
             }
         >
             <Head title={`Update ticket #${ticket.id}`} />
-            <div className="page">
-                <form onSubmit={submit} className="page-container space-y-4">
+            <div className="page page-container space-y-4">
+                <Link href={route('tickets.show', ticket.id)} className="text-sm text-indigo-600 hover:underline">
+                        ← Back
+                    </Link>
+                <form onSubmit={submit} className="space-y-4">
                     <div className="card space-y-2 text-sm">
                         <p><strong>Title:</strong> {ticket.title}</p>
                         <div className="flex items-center gap-2">
@@ -111,9 +114,6 @@ export default function Edit({ ticket ,categories, agents, statuses, priorities 
                     <div>
                         <PrimaryButton disabled={processing}>Update ticket</PrimaryButton>
                     </div>
-                    <Link href={route('tickets.show', ticket.id)} className="text-sm text-indigo-600 hover:underline">
-                        ← Back
-                    </Link>
                 </form>
             </div>
         </AuthenticatedLayout>

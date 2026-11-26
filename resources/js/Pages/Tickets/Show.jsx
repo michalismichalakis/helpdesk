@@ -9,7 +9,7 @@ const label = (value) => value.charAt(0).toUpperCase() + value.slice(1).replace(
 
 function Pagination({ links }) {
 
-    if (!links || links.length <= 2) return null;
+    if (!links || links.length <= 3) return null;
 
     return (
         <nav className="mt-4 flex flex-wrap gap-1">
@@ -60,12 +60,28 @@ export default function Show({ ticket, comments, userNames}) {
             onSuccess: () => setData('body', ''),
         });
     };
-    const submite = (e) => {
-        e.preventDefault();
-        post(route('tickets.comments.destroy', comment.id), {
+    const deleteComment = (commentId) => {
+        router.delete(route('tickets.comments.destroy', [ticket.id, commentId]), {
             preserveScroll: true,
         });
     };
+
+    const fileForm = useForm({ file: null });
+
+    const uploadFile = (e) => {
+        e.preventDefault();
+        const fromElement = e.target;
+        fileForm.post(route('tickets.attachments.store', ticket.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                fileForm.reset();
+                fromElement.reset();
+            },
+        });
+    };
+
+    const formatSize = (bytes) =>
+        bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
     
     return (
         <AuthenticatedLayout 
@@ -86,6 +102,9 @@ export default function Show({ ticket, comments, userNames}) {
             <Head title={`Ticket #${ticket.id}`} />
             <div className="page">
                 <div className="page-container space-y-4">
+                    <Link href={route('tickets.index')} className="text-sm text-indigo-600 hover:underline">
+                        ← Back
+                    </Link>
                     <div className="card space-y-2 text-sm">
                         <p><strong>Title:</strong> {ticket.title}</p>
                         <p><strong>Status:</strong> {ticket.status}</p>
@@ -94,13 +113,44 @@ export default function Show({ ticket, comments, userNames}) {
                         <p><strong>Client:</strong> {ticket.client?.name}</p>
                         <p><strong>Assigned to:</strong> {ticket.assignee?.name ?? 'Unassigned'}</p>
                     </div>
+                    <div className="card text-sm">
+                        <h3 className="mb-3 font-semibold text-gray-800">Files ({ticket.attachments.length})</h3>
+                        {ticket.attachments.length === 0 ? (
+                            <p className="text-gray-500">No files yet.</p>
+                        ) : (
+                            <ul className="space-y-3">
+                                {ticket.attachments.map((a) => (
+                                    <li key={a.id} className="flex items-center gap-3">
+                                        <div className="flex-1">
+                                            <p className="font-medium">{a.original_name}</p>
+                                            <p className="text-xs text-gray-500">
+                                                {formatSize(a.size)} · {a.user?.name} · {new Date(a.created_at).toLocaleString()}
+                                            </p>
+                                        </div>
+                                        <a href={route('attachments.download', a.id)} className="text-indigo-600 hover:underline">
+                                            Download
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
+                        <form onSubmit={uploadFile} className="mt-4 flex items-center gap-2">
+                            <input
+                                type="file"
+                                onChange={(e) => fileForm.setData('file', e.target.files[0])}
+                                className="flex-1 text-sm"
+                            />
+                            <PrimaryButton disabled={fileForm.processing || !fileForm.data.file} className="shrink-0">
+                                Upload
+                            </PrimaryButton>
+                        </form>
+                        {fileForm.errors.file && <p className="mt-2 text-sm text-red-600">{fileForm.errors.file}</p>}
+                    </div>
 
                     <div className="card text-sm">
                         <p className="whitespace-pre-line">{ticket.description}</p>
                     </div>
-                    <Link href={route('tickets.index')} className="text-sm text-indigo-600 hover:underline">
-                        ← Back
-                    </Link>
                     <div className="card text-sm">
                         <h3 className="mb-2 font-semibold text-gray-800">History</h3>
                         {ticket.histories.length === 0 ? (
@@ -149,9 +199,13 @@ export default function Show({ ticket, comments, userNames}) {
                                     {new Date(c.created_at).toLocaleString()}
                                 </div>
                                 <p className="whitespace-pre-line">{c.body}</p>
-                                <form onSubmit={submite} className="m-0 max-w-none">
-                                    <button className="text-sm text-red-600">Delete</button>
-                                </form>
+                                {(user.role == 'admin' || c.user_id === user.id) && (
+                                    <button  
+                                    type="button"
+                                    className="text-sm text-red-600"
+                                    onClick={() =>deleteComment(c.id)}
+                                    >Delete</button>
+                                )}
                             </li>
                         ))}
                             </ul>

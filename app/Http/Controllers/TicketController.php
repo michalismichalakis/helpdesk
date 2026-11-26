@@ -63,6 +63,7 @@ class TicketController extends Controller
             'client:id,name',
             'assignee:id,name',
             'histories.user:id,name',
+            'attachments.user:id,name',
         ]);
         $comments = $ticket->comments()
             ->with('user:id,name')

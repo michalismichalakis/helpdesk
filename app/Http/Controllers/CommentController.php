@@ -29,7 +29,7 @@ class CommentController extends Controller
         return redirect()->route('tickets.show', $ticket);
     
     }
-    public function destroy(Comment $comment, Ticket $ticket)
+    public function destroy(Ticket $ticket, Comment $comment)
     {
         Gate::authorize('delete', $comment);
         $comment->delete();

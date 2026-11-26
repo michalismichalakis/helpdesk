@@ -11,7 +11,7 @@ class Attachment extends Model
         'user_id',
         'original_name',
         'path',
-        'type',
+        'mime_type',
         'size',
     ];
 

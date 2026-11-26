@@ -12,7 +12,9 @@ export default function Create({ categories }) {
         title: '',
         description: '',
         category: categories[0],
+        file: null,
     });
+
 
     const submit = (e) => {
         e.preventDefault();
@@ -23,7 +25,10 @@ export default function Create({ categories }) {
         <AuthenticatedLayout header={<h2 className="page-title">New ticket</h2>}>
             <Head title="New ticket" />
             <div className="page">
-                <div className="page-container">
+                <div className="page-container space-y-4">
+                    <Link href={route('tickets.index')} className="text-sm text-indigo-600 hover:underline">
+                        ← Back
+                    </Link>
                     <form onSubmit={submit} className="card space-y-6">
                         <div>
                             <InputLabel htmlFor="title" value="Title" />
@@ -66,11 +71,19 @@ export default function Create({ categories }) {
                             <InputError message={errors.category} className="mt-2" />
                         </div>
 
+                        <div>
+                            <InputLabel htmlFor="file" value="File (optional)" />
+                            <input
+                                id="file"
+                                mime_type="file"
+                                className="mt-1 block w-full text-sm"
+                                onChange={(e) => setData('file', e.target.files[0])}                            
+                            />
+                            <InputError message={errors.file} className="mt-2" />
+                        </div>
+
                         <PrimaryButton disabled={processing}>Create ticket</PrimaryButton>
                     </form>
-                    <Link href={route('tickets.index')} className="text-sm text-indigo-600 hover:underline">
-                        ← Back
-                    </Link>
                 </div>
             </div>
         </AuthenticatedLayout>
