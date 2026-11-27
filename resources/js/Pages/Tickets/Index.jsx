@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import PrimaryButton from '@/Components/PrimaryButton';
+import { Head, Link, router, usePage, useForm } from '@inertiajs/react';
 
 const statusColors = {
     open: 'bg-blue-100 text-blue-800',
@@ -46,9 +47,29 @@ function Pagination({ links }) {
     );
 }
 
-export default function Index({ tickets }) {
+export default function Index({ tickets, statuses, priorities, categories, filters }) {
     const user = usePage().props.auth.user;
     const isClient = user.role === 'client';
+
+    const { data, setData, get } = useForm({
+        search:   filters.search   ?? '',
+        category: filters.category ?? '',
+        priority: filters.priority ?? '',
+        status:   filters.status   ?? '',
+    });
+    const applyFilters = (e) => {
+        e.preventDefault();
+        get(route('tickets.index'), { preserveState: true, replace: true });
+    };
+
+    const changeFilter = (field, value) => {
+        setData(field, value);
+         router.get(
+            route('tickets.index'),
+            { ...data, [field]: value },
+            { preserveState: true, replace: true },
+        );
+    };
 
     return (
         <AuthenticatedLayout
@@ -69,7 +90,54 @@ export default function Index({ tickets }) {
             <Head title={isClient ? 'My tickets' : 'Tickets'} />
 
             <div className="page">
-                <div className="mx-auto max-w-6xl sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-6xl sm:px-6 lg:px-8 space-y-4">
+                    <form  onSubmit={applyFilters} className="flex w-full flex-wrap items-center justify-between gap-2">                            
+                        <div className="flex items-center gap-2">
+                                <input
+                                    type="search"
+                                    placeholder="Search..."
+                                    className="form-field mt-0 w-64"
+                                    value={data.search}
+                                    onChange={(e) =>setData('search', e.target.value)}
+                                /> 
+                                <PrimaryButton>Search</PrimaryButton>
+                            </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <select 
+                                        className="rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                        value={data.category}
+                                        onChange={(e) => changeFilter('category', e.target.value)}
+                                    >
+                                        <option value="">Select category</option>
+                                        {categories.map((c) => (
+                                            <option key={c} value={c}>{c}</option>
+                                        ))}
+                                    </select>
+                                    <select 
+                                        className="rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                        value={data.priority}
+                                        onChange={(e) => changeFilter('priority', e.target.value)}
+                                    >
+                                        <option value="">Select priority</option>
+                                        {priorities.map((p) => (
+                                            <option key={p} value={p}>{p}</option>
+                                        ))}
+                                    </select>
+                                    <select 
+                                        className="rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                        value={data.status}
+                                        onChange={(e) => changeFilter('status', e.target.value)}
+                                    >
+                                        <option value="">Select status</option>
+                                        {statuses.map((s) => (
+                                            <option key={s} value={s}>{s}</option>
+                                        ))}
+                                    </select> 
+                                    <Link href={route('tickets.index')} className="text-sm text-gray-600 hover:underline">
+                                        Clear
+                                    </Link>
+                                </div>                  
+                    </form>                      
                     <div className="overflow-x-auto bg-white shadow sm:rounded-lg">
                         <table className="min-w-full divide-y divide-gray-200 text-sm">
                             <thead className="bg-gray-50 text-left text-gray-600">
@@ -102,7 +170,7 @@ export default function Index({ tickets }) {
                                         <td className={`px-4 py-3 ${priorityColors[t.priority]}`}>
                                             {label(t.priority)}
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td className="whitespace-nowrap px-4 py-3">
                                             <span
                                                 className={`rounded-full px-2 py-1 text-xs font-medium ${statusColors[t.status]}`}
                                             >

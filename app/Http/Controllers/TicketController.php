@@ -19,12 +19,33 @@ class TicketController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
+        $search = $request->input('search');
+        $category = $request->input('category');
+        $priority = $request->input('priority');
+        $status = $request->input('status');
 
-        $tickets = Ticket::query()->with(['client:id,name', 'assignee:id,name'])
+        $tickets = Ticket::query()
+        ->with(['client:id,name', 'assignee:id,name'])
         ->when($user->isClient(), fn ($q) => $q->where('client_id', $user->client_id))
-        ->when($user->isAgent(), fn ($q) => $q->where('assigned_to', $user->id))->latest()->paginate(10);
+        ->when($user->isAgent(), fn ($q) => $q->where('assigned_to', $user->id))
+        ->when($search, fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")))
+        ->when($category, fn ($q) => $q->where('category', $category))
+        ->when($priority, fn ($q) => $q->where('priority', $priority))
+        ->when($status, fn ($q) => $q->where('status', $status))
+        ->latest()->paginate(10)->withQueryString();
 
-        return Inertia::render('Tickets/Index',['tickets' => $tickets,]);
+        return Inertia::render('Tickets/Index',[
+            'tickets' => $tickets,
+            'filters' => [
+                'search' => $search ?? '',
+                'category' => $category ?? '',
+                'priority' => $priority ?? '',
+                'status' => $status ?? '',
+            ], 
+            'statuses' => Ticket::STATUSES, 
+            'categories' => Ticket::CATEGORIES, 
+            'priorities' => Ticket::PRIORITIES
+            ]);
     }
 
     /**
