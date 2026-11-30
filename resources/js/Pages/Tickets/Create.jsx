@@ -34,7 +34,7 @@ export default function Create({ categories }) {
                             <InputLabel htmlFor="title" value="Title" />
                             <TextInput
                                 id="title"
-                                className="mt-1 block w-full"
+                                className="mt-1 block w-full dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200"
                                 value={data.title}
                                 onChange={(e) => setData('title', e.target.value)}
                                 isFocused
@@ -75,14 +75,14 @@ export default function Create({ categories }) {
                             <InputLabel htmlFor="file" value="File (optional)" />
                             <input
                                 id="file"
-                                mime_type="file"
+                                type="file"
                                 className="mt-1 block w-full text-sm"
                                 onChange={(e) => setData('file', e.target.files[0])}                            
                             />
                             <InputError message={errors.file} className="mt-2" />
                         </div>
 
-                        <PrimaryButton disabled={processing}>Create ticket</PrimaryButton>
+                        <PrimaryButton className="bg-indigo-600 hover:bg-indigo-500" disabled={processing}>Create ticket</PrimaryButton>
                     </form>
                 </div>
             </div>

@@ -10,6 +10,7 @@ use App\Http\Requests\StoreTicketRequest;
 use App\Http\Requests\UpdateTicketRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class TicketController extends Controller
 {
@@ -70,6 +71,18 @@ class TicketController extends Controller
         $ticket->created_by = $user->id;
         $ticket->save();
 
+        if ($request->hasFile('file')) {
+           $file = $request->file('file');
+
+            $ticket->attachments()->create([
+                'user_id' => $user->id,
+                'original_name' => $file->getClientOriginalName(),
+                'path' => $file->store('attachments'),
+                'mime_type' => $file->getMimeType(),
+                'size' => $file->getSize(),
+            ]);
+        }
+
         return redirect()->route('tickets.index')->with('success', "Ticket #{$ticket->id} created.");
     }
 
@@ -101,6 +114,7 @@ class TicketController extends Controller
             'comments'  => $comments,
             'userNames' => User::whereIn('id', $userIds)->pluck('name', 'id'),
             'canUpdate' => $request->user()->can('update', $ticket),
+            'canDelete' => $request->user()->can('delete', $ticket),
         ]);
     }
 
@@ -132,7 +146,7 @@ class TicketController extends Controller
         $data = $request->validated();
         $user = $request->user();
 
-        foreach (['status', 'assigned_to'] as $field){
+        foreach (['status', 'assigned_to', 'category', 'priority'] as $field){
             if(array_key_exists($field, $data) && (string) $ticket->$field !== (string) $data[$field]) {
                 $ticket->histories()->create([
                     'user_id' => $user->id,
@@ -153,6 +167,12 @@ class TicketController extends Controller
      */
     public function destroy(Ticket $ticket)
     {
-        //
+        Gate::authorize('delete', $ticket);
+
+        Storage::delete($ticket->attachments->pluck('path')->all());
+
+        $ticket->delete();
+
+        return redirect()->route('tickets.index')->with('success', "Ticket #{$ticket->id} deleted.");
     }
 }

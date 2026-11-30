@@ -122,7 +122,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
+                    <PrimaryButton className="bg-indigo-600 hover:bg-indigo-500" disabled={processing}>Save</PrimaryButton>
 
                     <Transition
                         show={recentlySuccessful}

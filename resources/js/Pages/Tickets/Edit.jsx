@@ -4,7 +4,7 @@ import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 
 const label = (value) => value.charAt(0).toUpperCase() + value.slice(1).replace('_', ' ');
-const selectClass = 'rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500';
+const selectClass = 'rounded-md dark:bg-gray-900 border-gray-300 dark:border-gray-700 py-1 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500';
 
 export default function Edit({ ticket ,categories, agents, statuses, priorities }) {
     
@@ -112,7 +112,7 @@ export default function Edit({ ticket ,categories, agents, statuses, priorities 
                         <p className="whitespace-pre-line">{ticket.description}</p>                        
                     </div>
                     <div>
-                        <PrimaryButton disabled={processing}>Update ticket</PrimaryButton>
+                        <PrimaryButton className="bg-indigo-600 hover:bg-indigo-500" disabled={processing}>Update ticket</PrimaryButton>
                     </div>
                 </form>
             </div>

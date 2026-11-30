@@ -55,7 +55,8 @@ class TicketPolicy
      */
     public function delete(User $user, Ticket $ticket): bool
     {
-        return false;
+        return $user->isAdmin()
+            || ($user->isClient() && $ticket->client_id === $user->client_id);
     }
 
     /**

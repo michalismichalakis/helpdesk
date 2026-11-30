@@ -38,11 +38,12 @@ function Pagination({ links }) {
 }
 
 
-export default function Show({ ticket, comments, userNames}) {
+export default function Show({ ticket, comments, userNames, canDelete}) {
     
     const user = usePage().props.auth.user;
     const isAdmin = user.role === 'admin';
     const isAgent = user.role === 'agent';
+    const isClient = user.role === 'client';
     
 
     const { data, setData, post, processing, errors } = useForm({
@@ -83,11 +84,18 @@ export default function Show({ ticket, comments, userNames}) {
     const formatSize = (bytes) =>
         bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
     
+    const deleteTicket = () => {
+        if (confirm(`Delete ticket #${ticket.id}? This also deletes its comments and files.`)) {
+            router.delete(route('tickets.destroy', ticket.id));
+        }
+    };
+
     return (
         <AuthenticatedLayout 
             header={
                 <div className="flex items-center justify-between">
                     <h2 className="page-title">Ticket #{ticket.id}</h2>
+                    <div className="flex items-center gap-2">
                     {(isAdmin || isAgent) && (
                         <Link
                             href={route('tickets.edit' , ticket.id)}
@@ -96,6 +104,16 @@ export default function Show({ ticket, comments, userNames}) {
                             Update ticket
                         </Link>
                     )}
+                    {canDelete && (
+                        <button
+                            type="button"
+                            onClick={deleteTicket}
+                            className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500"
+                        >
+                            Delete ticket
+                        </button>
+                    )}
+                    </div>
                 </div>
             }
         >
@@ -114,16 +132,16 @@ export default function Show({ ticket, comments, userNames}) {
                         <p><strong>Assigned to:</strong> {ticket.assignee?.name ?? 'Unassigned'}</p>
                     </div>
                     <div className="card text-sm">
-                        <h3 className="mb-3 font-semibold text-gray-800">Files ({ticket.attachments.length})</h3>
+                        <h3 className="mb-3 font-semibold text-gray-800 dark:text-gray-100">Files ({ticket.attachments.length})</h3>
                         {ticket.attachments.length === 0 ? (
-                            <p className="text-gray-500">No files yet.</p>
+                            <p className="text-gray-500 dark:text-gray-400">No files yet.</p>
                         ) : (
                             <ul className="space-y-3">
                                 {ticket.attachments.map((a) => (
                                     <li key={a.id} className="flex items-center gap-3">
                                         <div className="flex-1">
                                             <p className="font-medium">{a.original_name}</p>
-                                            <p className="text-xs text-gray-500">
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">
                                                 {formatSize(a.size)} · {a.user?.name} · {new Date(a.created_at).toLocaleString()}
                                             </p>
                                         </div>
@@ -141,7 +159,7 @@ export default function Show({ ticket, comments, userNames}) {
                                 onChange={(e) => fileForm.setData('file', e.target.files[0])}
                                 className="flex-1 text-sm"
                             />
-                            <PrimaryButton disabled={fileForm.processing || !fileForm.data.file} className="shrink-0">
+                            <PrimaryButton className="bg-indigo-600 hover:bg-indigo-500" disabled={fileForm.processing || !fileForm.data.file} className="shrink-0">
                                 Upload
                             </PrimaryButton>
                         </form>
@@ -152,14 +170,14 @@ export default function Show({ ticket, comments, userNames}) {
                         <p className="whitespace-pre-line">{ticket.description}</p>
                     </div>
                     <div className="card text-sm">
-                        <h3 className="mb-2 font-semibold text-gray-800">History</h3>
+                        <h3 className="mb-2 font-semibold text-gray-800 dark:text-gray-100">History</h3>
                         {ticket.histories.length === 0 ? (
-                            <p className="text-gray-500">No changes yet.</p>
+                            <p className="text-gray-500 dark:text-gray-400">No changes yet.</p>
                         ) : (
                             <ul className="space-y-1">
                                 {ticket.histories.map((h) => (
                                     <li key={h.id}>
-                                        <span className="text-gray-500">{new Date(h.created_at).toLocaleString()}</span>
+                                        <span className="text-gray-500 dark:text-gray-400">{new Date(h.created_at).toLocaleString()}</span>
                                         {' · '}
                                         <strong>{h.user?.name ?? 'Unknown'}</strong> changed <strong>{h.field}</strong> from{' '}
                                         <em>{display(h, h.old)}</em> to <em>{display(h, h.new)}</em>
@@ -181,20 +199,20 @@ export default function Show({ ticket, comments, userNames}) {
                                     value={data.body}
                                     onChange={(e) => setData('body', e.target.value)}
                                 /> 
-                                <PrimaryButton disabled={processing}>Add comment</PrimaryButton>                               
+                                <PrimaryButton className="bg-indigo-600 hover:bg-indigo-500" disabled={processing}>Add comment</PrimaryButton>                               
                             </div>
                             <InputError message={errors.body} className="mt-2" />                 
                         </form>
                     </div>
                     <div className="card text-sm">
                         {comments.data.length === 0 ? (
-                            <p className="text-gray-500">No comments yet.</p>
+                            <p className="text-gray-500 dark:text-gray-400">No comments yet.</p>
                         ) : (
                             <ul className="space-y-3">
                         {comments.data.map((c) => (
-                            <li key={c.id} className="rounded-md bg-gray-50 p-3">
-                                <div className="mb-1 text-xs text-gray-500">
-                                    <strong className="text-gray-800">{c.user?.name}</strong>
+                            <li key={c.id} className="rounded-md bg-gray-50 p-3 dark:bg-gray-700">
+                                <div className="mb-1 text-xs text-gray-50 dark:text-gray-400">
+                                    <strong className="text-gray-800 dark:text-gray-100">{c.user?.name}</strong>
                                     {' · '}
                                     {new Date(c.created_at).toLocaleString()}
                                 </div>

@@ -110,7 +110,7 @@ export default function Register() {
                         Already registered?
                     </Link>
 
-                    <PrimaryButton className="ms-4" disabled={processing}>
+                    <PrimaryButton className="ms-4 bg-indigo-600 hover:bg-indigo-500" disabled={processing}>
                         Register
                     </PrimaryButton>
                 </div>
