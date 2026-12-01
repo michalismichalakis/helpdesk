@@ -145,6 +145,13 @@ export default function Show({ ticket, comments, userNames, canDelete}) {
                                                 {formatSize(a.size)} · {a.user?.name} · {new Date(a.created_at).toLocaleString()}
                                             </p>
                                         </div>
+                                        <a
+                                            href={route('attachments.show', a.id)}
+                                            target="_blank"
+                                            className="text-indigo-600 hover:underline "
+                                        >
+                                            View
+                                        </a>
                                         <a href={route('attachments.download', a.id)} className="text-indigo-600 hover:underline">
                                             Download
                                         </a>
@@ -159,7 +166,10 @@ export default function Show({ ticket, comments, userNames, canDelete}) {
                                 onChange={(e) => fileForm.setData('file', e.target.files[0])}
                                 className="flex-1 text-sm"
                             />
-                            <PrimaryButton className="bg-indigo-600 hover:bg-indigo-500" disabled={fileForm.processing || !fileForm.data.file} className="shrink-0">
+                            <PrimaryButton
+                                className="shrink-0 bg-indigo-600 hover:bg-indigo-500 focus:bg-indigo-600 active:bg-indigo-700"
+                                disabled={fileForm.processing || !fileForm.data.file}
+                            >
                                 Upload
                             </PrimaryButton>
                         </form>

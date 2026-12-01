@@ -18,7 +18,7 @@ const priorityColors = {
 const label = (value) => value.charAt(0).toUpperCase() + value.slice(1).replace('_', ' ');
 
 function Pagination({ links }) {
-    // Only "previous", "1" and "next" means there is a single page
+   
     if (!links || links.length <= 3) return null;
 
     return (
@@ -47,7 +47,7 @@ function Pagination({ links }) {
     );
 }
 
-export default function Index({ tickets, statuses, priorities, categories, filters }) {
+export default function Index({ tickets, statuses, priorities, categories, filters, agents }) {
     const user = usePage().props.auth.user;
     const isClient = user.role === 'client';
 
@@ -56,6 +56,7 @@ export default function Index({ tickets, statuses, priorities, categories, filte
         category: filters.category ?? '',
         priority: filters.priority ?? '',
         status:   filters.status   ?? '',
+        agent:    filters.agent    ?? '',
     });
     const applyFilters = (e) => {
         e.preventDefault();
@@ -103,6 +104,19 @@ export default function Index({ tickets, statuses, priorities, categories, filte
                                 <PrimaryButton className="bg-indigo-600 hover:bg-indigo-500">Search</PrimaryButton>
                             </div>
                                 <div className="flex flex-wrap items-center gap-2">
+                                    {agents.length > 0 && (
+                                        <select
+                                            className="rounded-md border-gray-300 dark:border-gray-700 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-800 dark:text-gray-100"
+                                            value={data.agent}
+                                            onChange={(e) => changeFilter('agent', e.target.value)}
+                                        >
+                                            <option value="">Select agent</option>
+                                            <option value="unassigned">Unassigned</option>
+                                            {agents.map((a) => (
+                                                 <option key={a.id} value={a.id}>{a.name}</option>
+                                            ))}
+                                        </select>
+                                    )}
                                     <select 
                                         className="rounded-md border-gray-300 dark:border-gray-700 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-800 dark:text-gray-100"
                                         value={data.category}

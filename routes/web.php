@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\DashboardController;
@@ -25,6 +26,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('tickets.comments', CommentController::class)->only(['store', 'destroy'])->scoped();
     Route::post('tickets/{ticket}/attachments', [AttachmentController::class, 'store'])->name('tickets.attachments.store');
     Route::get('/attachments/{attachment}/download', [AttachmentController::class, 'download'])->name('attachments.download');
+    Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
+    Route::resource('clients', ClientController::class)->only(['index', 'show', 'destroy', 'update', 'edit', 'create', 'store']);
 });
 
 

@@ -36,4 +36,13 @@ class AttachmentController extends Controller
 
         return Storage::download($attachment->path, $attachment->original_name);
     }
+
+    public function show(Attachment $attachment)
+    {
+        Gate::authorize('view', $attachment->ticket);
+
+        return response()->file(Storage::path($attachment->path), [
+            'Content-Type' => $attachment->mime_type,
+        ]);
+    }
 }

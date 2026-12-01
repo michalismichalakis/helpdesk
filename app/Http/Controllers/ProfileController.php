@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -51,9 +53,27 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        abort_unless($user->isClient(), 403);
+
+        $client = $user->client;
+
+        if ($client) {
+            $paths = $client->tickets()
+                ->with('attachments')
+                ->get()
+                ->flatMap(fn ($ticket) => $ticket->attachments->pluck('path'))
+                ->all();
+
+            Storage::delete($paths);
+        }
+
         Auth::logout();
 
-        $user->delete();
+       DB::transaction(function () use ($user, $client) {
+            $client?->tickets()->delete();
+            $user->delete();
+            $client?->delete();
+        });
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

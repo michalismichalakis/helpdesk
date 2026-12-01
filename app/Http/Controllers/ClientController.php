@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\UpdateClientRequest;
+use App\Http\Requests\StoreClientRequest;
+
 
 class ClientController extends Controller
 {
@@ -13,6 +17,11 @@ class ClientController extends Controller
      */
     public function index()
     {
+        Gate::authorize('viewAny', Client::class);
+
+        $clients = Client::withCount('tickets')->orderBy('name')->paginate(10);
+
+        return inertia ('Clients/Index', [ 'clients' => $clients, ]);
         
     }
 
@@ -21,15 +30,20 @@ class ClientController extends Controller
      */
     public function create()
     {
-        //
+        Gate::authorize('create', Client::class);
+
+        return inertia('Clients/Create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreClientRequest $request)
     {
-        //
+        Client::create($request->validated());
+
+        return redirect()->route('clients.index')
+            ->with('success', 'Client created.');
     }
 
     /**
@@ -45,15 +59,22 @@ class ClientController extends Controller
      */
     public function edit(Client $client)
     {
-        //
+        Gate::authorize('update', $client);
+
+        return inertia('Clients/Edit', [
+            'client' => $client,
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Client $client)
+    public function update(UpdateClientRequest $request, Client $client)
     {
-        //
+        $client->update($request->validated());
+
+        return redirect()->route('clients.index')
+            ->with('success', 'Client updated.');
     }
 
     /**
@@ -61,6 +82,22 @@ class ClientController extends Controller
      */
     public function destroy(Client $client)
     {
-        //
+        Gate::authorize('delete', $client);
+
+        $paths = $client->tickets()
+            ->with('attachments')
+            ->get()
+            ->flatMap(fn ($ticket) => $ticket->attachments->pluck('path'))
+            ->all();
+        
+        Storage::delete($paths);
+
+        $client->tickets()->delete();
+
+        $client->user?->delete();
+
+        $client->delete();
+
+        return redirect()->route('clients.index')->with('success', "Client deleted.");
     }
 }

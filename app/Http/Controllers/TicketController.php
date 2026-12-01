@@ -24,6 +24,7 @@ class TicketController extends Controller
         $category = $request->input('category');
         $priority = $request->input('priority');
         $status = $request->input('status');
+        $agent = $request->input('agent');
 
         $tickets = Ticket::query()
         ->with(['client:id,name', 'assignee:id,name'])
@@ -33,6 +34,7 @@ class TicketController extends Controller
         ->when($category, fn ($q) => $q->where('category', $category))
         ->when($priority, fn ($q) => $q->where('priority', $priority))
         ->when($status, fn ($q) => $q->where('status', $status))
+        ->when($user->isAdmin() && $agent, fn ($q) => $agent === 'unassigned' ? $q->whereNull('assigned_to') : $q->where('assigned_to', $agent))
         ->latest()->paginate(10)->withQueryString();
 
         return Inertia::render('Tickets/Index',[
@@ -42,11 +44,15 @@ class TicketController extends Controller
                 'category' => $category ?? '',
                 'priority' => $priority ?? '',
                 'status' => $status ?? '',
+                'agent'    => $agent ?? '',
             ], 
             'statuses' => Ticket::STATUSES, 
             'categories' => Ticket::CATEGORIES, 
-            'priorities' => Ticket::PRIORITIES
-            ]);
+            'priorities' => Ticket::PRIORITIES,
+            'agents'     => $user->isAdmin()
+                ? User::where('role', 'agent')->orderBy('name')->get(['id', 'name'])
+                : [],
+        ]);
     }
 
     /**

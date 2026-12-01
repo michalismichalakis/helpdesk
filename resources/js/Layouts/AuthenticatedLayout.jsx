@@ -22,7 +22,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         <div className="flex">
                             <div className="flex shrink-0 items-center">
                                 <Link href="/">
-                                    <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
+                                    <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800 dark:text-gray-200" />
                                 </Link>
                             </div>
 
@@ -38,6 +38,12 @@ export default function AuthenticatedLayout({ header, children }) {
                                     active={route().current('tickets.*')}
                                 >
                                     {user.role === 'client' ? 'My tickets' : 'Tickets'}
+                                </NavLink>
+                                <NavLink
+                                    href={route('clients.index')}
+                                    active={route().current('clients.*')}
+                                >
+                                    {user.role === 'admin' && ('Clients')}
                                 </NavLink>
                             </div>
                         </div>
