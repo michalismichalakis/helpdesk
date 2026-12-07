@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\StoreAgentRequest;
-use App\Models\User;
-use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\UpdateAgentRequest;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AgentController extends Controller
 {
@@ -52,7 +52,7 @@ class AgentController extends Controller
 
     public function update(UpdateAgentRequest $request, User $agent)
     {
-        $agent->name  = $request->validated('name');
+        $agent->name = $request->validated('name');
         $agent->email = $request->validated('email');
 
         if ($request->filled('password')) {
@@ -65,4 +65,28 @@ class AgentController extends Controller
             ->with('success', "Agent {$agent->name} updated.");
     }
 
+    public function destroy(Request $request, User $agent)
+    {
+        Gate::authorize('delete', $agent);
+
+        $agent->assignedTickets()
+            ->whereIn('status', ['open', 'in_progress'])
+            ->get()
+            ->each(function ($ticket) use ($request, $agent) {
+                $ticket->histories()->create([
+                    'user_id' => $request->user()->id,
+                    'field' => 'assigned_to',
+                    'old' => $agent->id,
+                    'new' => null,
+                ]);
+
+                $ticket->assigned_to = null;
+                $ticket->save();
+            });
+
+        $agent->delete();
+
+        return redirect()->route('agents.index')
+            ->with('success', "Agent {$agent->name} deleted.");
+    }
 }

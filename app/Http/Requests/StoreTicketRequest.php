@@ -14,7 +14,7 @@ class StoreTicketRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()->isClient() && $this->user()->client_id !==null;
+        return $this->user()->isClient() && $this->user()->client_id !== null;
     }
 
     /**

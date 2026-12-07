@@ -19,8 +19,8 @@ return new class extends Migration
             $table->string('title');
             $table->text('description');
             $table->string('status')->default('open')->index();
-            $table->string('priority')->default("medium")->index();
-            $table->string('category')->index();            
+            $table->string('priority')->default('medium')->index();
+            $table->string('category')->index();
             $table->timestamps();
         });
     }

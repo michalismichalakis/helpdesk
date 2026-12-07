@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
 
         $clients->first()->update([
             'name' => 'Taylor',
-            'email' => 'taylor@client.com'
+            'email' => 'taylor@client.com',
         ]);
 
         $clients->take(5)->each(fn (Client $client) => User::factory()->create([
@@ -46,18 +46,18 @@ class DatabaseSeeder extends Seeder
         ]));
 
         $clients->each(function (Client $client) use ($agents) {
-            Ticket::factory(rand(1,5))->for($client)->create([
+            Ticket::factory(rand(1, 5))->for($client)->create([
                 'created_by' => fn () => ($client->user && fake()->boolean()) ? $client->user->id : $agents->random()->id,
-                'assigned_to' => fn () => fake()->boolean(80) ? $agents->random()->id : null,               
-            ])->each(function (Ticket $ticket) use ($agents){
-                Comment::factory(rand(0,4))->for($ticket)->create([
+                'assigned_to' => fn () => fake()->boolean(80) ? $agents->random()->id : null,
+            ])->each(function (Ticket $ticket) use ($agents) {
+                Comment::factory(rand(0, 4))->for($ticket)->create([
                     'user_id' => fn () => $agents->random()->id,
                 ]);
 
                 if ($ticket->status !== 'open') {
                     $ticket->histories()->create([
-                        'user_id'   => $ticket->assigned_to ?? $agents->random()->id,
-                        'field'     => 'status',
+                        'user_id' => $ticket->assigned_to ?? $agents->random()->id,
+                        'field' => 'status',
                         'old' => 'open',
                         'new' => $ticket->status,
                     ]);
@@ -65,6 +65,5 @@ class DatabaseSeeder extends Seeder
             });
         });
 
-        
     }
 }

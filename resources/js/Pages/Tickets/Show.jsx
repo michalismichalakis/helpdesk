@@ -230,7 +230,7 @@ export default function Show({ ticket, comments, userNames, canDelete}) {
                                 {(user.role == 'admin' || c.user_id === user.id) && (
                                     <button  
                                     type="button"
-                                    className="text-sm text-red-600"
+                                    className="text-sm text-red-600 hover:underline"
                                     onClick={() =>deleteComment(c.id)}
                                     >Delete</button>
                                 )}

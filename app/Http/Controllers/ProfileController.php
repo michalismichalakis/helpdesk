@@ -7,11 +7,11 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -69,9 +69,9 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-       DB::transaction(function () use ($user, $client) {
+        DB::transaction(function () use ($user, $client) {
             $client?->tickets()->delete();
-            $user->delete();
+            $user->forceDelete();
             $client?->delete();
         });
 

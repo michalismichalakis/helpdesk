@@ -43,11 +43,13 @@ class UserFactory extends Factory
         ]);
     }
 
-    public function admin(): static {
+    public function admin(): static
+    {
         return $this->state(fn () => ['role' => 'admin']);
     }
 
-    public function agent(): static {
-        return $this->state( fn () => ['role' => 'agent']);
+    public function agent(): static
+    {
+        return $this->state(fn () => ['role' => 'agent']);
     }
 }

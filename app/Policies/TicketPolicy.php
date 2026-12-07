@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Ticket;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class TicketPolicy
 {
@@ -21,7 +20,7 @@ class TicketPolicy
      */
     public function view(User $user, Ticket $ticket): bool
     {
-        return match ($user->role){
+        return match ($user->role) {
             'admin' => true,
             'agent' => $ticket->assigned_to === $user->id,
             'client' => $ticket->client_id === $user->client_id,
@@ -46,7 +45,7 @@ class TicketPolicy
     }
 
     public function assign(User $user, Ticket $ticket): bool
-    {    
+    {
         return $user->isAdmin();
     }
 

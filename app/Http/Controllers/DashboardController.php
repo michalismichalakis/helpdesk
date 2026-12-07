@@ -11,7 +11,6 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        
         $counts = Ticket::query()
             ->when($user->isClient(), fn ($q) => $q->where('client_id', $user->client_id))
             ->when($user->isAgent(), fn ($q) => $q->where('assigned_to', $user->id))
@@ -19,24 +18,22 @@ class DashboardController extends Controller
             ->groupBy('priority', 'status')
             ->get();
 
-        $openStatuses   = ['open', 'in_progress'];
+        $openStatuses = ['open', 'in_progress'];
         $closedStatuses = ['resolved', 'closed'];
 
-        
         $byPriority = collect(Ticket::PRIORITIES)->map(fn ($priority) => [
             'priority' => $priority,
-            'open'     => (int) $counts->where('priority', $priority)->whereIn('status', $openStatuses)->sum('total'),
-            'closed'   => (int) $counts->where('priority', $priority)->whereIn('status', $closedStatuses)->sum('total'),
+            'open' => (int) $counts->where('priority', $priority)->whereIn('status', $openStatuses)->sum('total'),
+            'closed' => (int) $counts->where('priority', $priority)->whereIn('status', $closedStatuses)->sum('total'),
         ]);
 
-        
         $byStatus = collect(Ticket::STATUSES)->mapWithKeys(fn ($status) => [
             $status => (int) $counts->where('status', $status)->sum('total'),
         ]);
 
         return inertia('Dashboard', [
-            'total'      => (int) $counts->sum('total'),
-            'byStatus'   => $byStatus,
+            'total' => (int) $counts->sum('total'),
+            'byStatus' => $byStatus,
             'byPriority' => $byPriority,
         ]);
     }

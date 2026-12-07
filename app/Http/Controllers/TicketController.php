@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Client;
-use App\Models\Ticket;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
 use App\Http\Requests\StoreTicketRequest;
 use App\Http\Requests\UpdateTicketRequest;
+use App\Models\Ticket;
 use App\Models\User;
+use App\Notifications\TicketAssigned;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class TicketController extends Controller
 {
@@ -27,29 +27,29 @@ class TicketController extends Controller
         $agent = $request->input('agent');
 
         $tickets = Ticket::query()
-        ->with(['client:id,name', 'assignee:id,name'])
-        ->when($user->isClient(), fn ($q) => $q->where('client_id', $user->client_id))
-        ->when($user->isAgent(), fn ($q) => $q->where('assigned_to', $user->id))
-        ->when($search, fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")))
-        ->when($category, fn ($q) => $q->where('category', $category))
-        ->when($priority, fn ($q) => $q->where('priority', $priority))
-        ->when($status, fn ($q) => $q->where('status', $status))
-        ->when($user->isAdmin() && $agent, fn ($q) => $agent === 'unassigned' ? $q->whereNull('assigned_to') : $q->where('assigned_to', $agent))
-        ->latest()->paginate(10)->withQueryString();
+            ->with(['client:id,name', 'assignee:id,name'])
+            ->when($user->isClient(), fn ($q) => $q->where('client_id', $user->client_id))
+            ->when($user->isAgent(), fn ($q) => $q->where('assigned_to', $user->id))
+            ->when($search, fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")))
+            ->when($category, fn ($q) => $q->where('category', $category))
+            ->when($priority, fn ($q) => $q->where('priority', $priority))
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($user->isAdmin() && $agent, fn ($q) => $agent === 'unassigned' ? $q->whereNull('assigned_to') : $q->where('assigned_to', $agent))
+            ->latest()->paginate(10)->withQueryString();
 
-        return Inertia::render('Tickets/Index',[
+        return Inertia::render('Tickets/Index', [
             'tickets' => $tickets,
             'filters' => [
                 'search' => $search ?? '',
                 'category' => $category ?? '',
                 'priority' => $priority ?? '',
                 'status' => $status ?? '',
-                'agent'    => $agent ?? '',
-            ], 
-            'statuses' => Ticket::STATUSES, 
-            'categories' => Ticket::CATEGORIES, 
+                'agent' => $agent ?? '',
+            ],
+            'statuses' => Ticket::STATUSES,
+            'categories' => Ticket::CATEGORIES,
             'priorities' => Ticket::PRIORITIES,
-            'agents'     => $user->isAdmin()
+            'agents' => $user->isAdmin()
                 ? User::where('role', 'agent')->orderBy('name')->get(['id', 'name'])
                 : [],
         ]);
@@ -61,7 +61,7 @@ class TicketController extends Controller
     public function create()
     {
         return Inertia::render('Tickets/Create', [
-        'categories' => Ticket::CATEGORIES,
+            'categories' => Ticket::CATEGORIES,
         ]);
     }
 
@@ -78,7 +78,7 @@ class TicketController extends Controller
         $ticket->save();
 
         if ($request->hasFile('file')) {
-           $file = $request->file('file');
+            $file = $request->file('file');
 
             $ticket->attachments()->create([
                 'user_id' => $user->id,
@@ -97,12 +97,14 @@ class TicketController extends Controller
      */
     public function show(Ticket $ticket, Request $request)
     {
-       Gate::authorize('view', $ticket);
+        Gate::authorize('view', $ticket);
 
         $ticket->load([
             'client:id,name',
             'assignee:id,name',
-            'histories.user:id,name',
+            'histories' => fn ($q) => $q
+                ->when($request->user()->isClient(), fn ($q) => $q->where('field', 'status'))
+                ->with('user:id,name'),
             'attachments.user:id,name',
         ]);
         $comments = $ticket->comments()
@@ -116,9 +118,9 @@ class TicketController extends Controller
             ->unique();
 
         return inertia('Tickets/Show', [
-            'ticket'    => $ticket,
-            'comments'  => $comments,
-            'userNames' => User::whereIn('id', $userIds)->pluck('name', 'id'),
+            'ticket' => $ticket,
+            'comments' => $comments,
+            'userNames' => User::withTrashed()->whereIn('id', $userIds)->pluck('name', 'id'),
             'canUpdate' => $request->user()->can('update', $ticket),
             'canDelete' => $request->user()->can('delete', $ticket),
         ]);
@@ -134,11 +136,11 @@ class TicketController extends Controller
         $ticket->load(['client:id,name', 'assignee:id,name']);
 
         return inertia('Tickets/Edit', [
-            'ticket'     => $ticket,
-            'statuses'   => Ticket::STATUSES,
+            'ticket' => $ticket,
+            'statuses' => Ticket::STATUSES,
             'priorities' => Ticket::PRIORITIES,
             'categories' => Ticket::CATEGORIES,
-            'agents'     => $request->user()->can('assign', $ticket)
+            'agents' => $request->user()->can('assign', $ticket)
                 ? User::where('role', 'agent')->orderBy('name')->get(['id', 'name'])
                 : [],
         ]);
@@ -152,8 +154,10 @@ class TicketController extends Controller
         $data = $request->validated();
         $user = $request->user();
 
-        foreach (['status', 'assigned_to', 'category', 'priority'] as $field){
-            if(array_key_exists($field, $data) && (string) $ticket->$field !== (string) $data[$field]) {
+        $oldAssignee = $ticket->assigned_to;
+
+        foreach (['status', 'assigned_to', 'category', 'priority'] as $field) {
+            if (array_key_exists($field, $data) && (string) $ticket->$field !== (string) $data[$field]) {
                 $ticket->histories()->create([
                     'user_id' => $user->id,
                     'field' => $field,
@@ -164,6 +168,10 @@ class TicketController extends Controller
         }
 
         $ticket->forceFill($data)->save();
+
+        if ($ticket->assigned_to && $ticket->assigned_to != $oldAssignee) {
+            User::find($ticket->assigned_to)?->notify(new TicketAssigned($ticket));
+        }
 
         return redirect()->route('tickets.show', $ticket)->with('success', 'Ticket updated.');
     }

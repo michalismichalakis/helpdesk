@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Attachment;
 use App\Models\Ticket;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
-
 class AttachmentController extends Controller
 {
-    public function store(Request $request, Ticket $ticket){
+    public function store(Request $request, Ticket $ticket)
+    {
         Gate::authorize('view', $ticket);
 
         $request->validate([
@@ -31,7 +31,8 @@ class AttachmentController extends Controller
         return redirect()->route('tickets.show', $ticket);
     }
 
-    public function download(Attachment $attachment){
+    public function download(Attachment $attachment)
+    {
         Gate::authorize('view', $attachment->ticket);
 
         return Storage::download($attachment->path, $attachment->original_name);

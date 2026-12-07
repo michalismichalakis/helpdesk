@@ -1,7 +1,14 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 
 export default function Index({ agents }) {
+
+    const deleteAgent = (agent) => {
+        if (confirm(`Delete ${agent.name}? Their open tickets will become unassigned.`)) {
+            router.delete(route('agents.destroy', agent.id), { preserveScroll: true });
+        }
+    };
+
     return (
         <AuthenticatedLayout
             header={
@@ -30,6 +37,7 @@ export default function Index({ agents }) {
                                     <th className="px-4 py-3">Assigned tickets</th>
                                     <th className="px-4 py-3">Agent since</th>
                                     <th className="px-4 py-3"></th>
+                                    <th className="px-4 py-3"></th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
@@ -49,6 +57,15 @@ export default function Index({ agents }) {
                                         <td className="px-4 py-3 text-gray-700 dark:text-gray-300">{a.assigned_tickets_count}</td>
                                         <td className="whitespace-nowrap px-4 py-3 text-gray-500 dark:text-gray-400">
                                             {new Date(a.created_at).toLocaleDateString()}
+                                        </td>
+                                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                                            <button
+                                                type="button"
+                                                onClick={() => deleteAgent(a)}
+                                                className="ml-3 text-sm text-red-600 hover:underline dark:text-red-400"
+                                            >
+                                                Delete
+                                            </button>
                                         </td>
                                         <td className="whitespace-nowrap px-4 py-3 text-right">
                                             <Link

@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreClientRequest;
+use App\Http\Requests\UpdateClientRequest;
 use App\Models\Client;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use App\Http\Requests\UpdateClientRequest;
-use App\Http\Requests\StoreClientRequest;
-
 
 class ClientController extends Controller
 {
@@ -21,8 +19,8 @@ class ClientController extends Controller
 
         $clients = Client::withCount('tickets')->orderBy('name')->paginate(10);
 
-        return inertia ('Clients/Index', [ 'clients' => $clients, ]);
-        
+        return inertia('Clients/Index', ['clients' => $clients]);
+
     }
 
     /**
@@ -89,15 +87,15 @@ class ClientController extends Controller
             ->get()
             ->flatMap(fn ($ticket) => $ticket->attachments->pluck('path'))
             ->all();
-        
+
         Storage::delete($paths);
 
         $client->tickets()->delete();
 
-        $client->user?->delete();
+        $client->user?->forceDelete();
 
         $client->delete();
 
-        return redirect()->route('clients.index')->with('success', "Client deleted.");
+        return redirect()->route('clients.index')->with('success', 'Client deleted.');
     }
 }

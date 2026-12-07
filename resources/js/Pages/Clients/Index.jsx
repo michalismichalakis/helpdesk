@@ -91,17 +91,17 @@ export default function Index({ clients }) {
                                         <td className="whitespace-nowrap px-4 py-3 text-gray-500 dark:text-gray-400">
                                             {new Date(c.created_at).toLocaleDateString()}
                                         </td>
-                                        <td className="px-4 py-3 font-medium dark:text-gray-400">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right">
                                             <button  
                                                 type="button"
-                                                className="text-sm text-red-600"
+                                                className="ml-3 text-sm text-red-600 hover:underline"
                                                 onClick={() => deleteClient(c)}
                                             >Delete</button>                                            
                                         </td>
-                                        <td className="px-4 py-3 font-medium dark:text-gray-400">
+                                        <td className="whitespace-nowrap px-4 py-3 text-right">
                                             <Link  
                                                 href={route('clients.edit', c.id)}
-                                                className="text-sm text-blue-700 dark:text-blue-400"
+                                                className="text-sm text-blue-700 hover:underline dark:text-blue-400"
                                             >Edit</Link>                                            
                                         </td>
                                     </tr>

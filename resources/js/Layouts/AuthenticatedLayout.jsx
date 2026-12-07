@@ -39,18 +39,22 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     {user.role === 'client' ? 'My tickets' : 'Tickets'}
                                 </NavLink>
-                                <NavLink
-                                    href={route('clients.index')}
-                                    active={route().current('clients.*')}
-                                >
-                                    {user.role === 'admin' && ('Clients')}
-                                </NavLink>
-                                 <NavLink
-                                    href={route('agents.index')}
-                                    active={route().current('agents.*')}
-                                >
-                                    {user.role === 'admin' && ('Agents')}
-                                </NavLink>
+                                {user.role === 'admin' && (
+                                    <NavLink
+                                        href={route('clients.index')}
+                                        active={route().current('clients.*')}
+                                    >
+                                        Clients
+                                    </NavLink>
+                                )}
+                                {user.role === 'admin' && (
+                                    <NavLink
+                                        href={route('agents.index')}
+                                        active={route().current('agents.*')}
+                                    >
+                                        Agents
+                                    </NavLink>
+                                )}
                             </div>
                         </div>
 
