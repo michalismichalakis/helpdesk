@@ -77,7 +77,7 @@ export default function Index({ tickets, statuses, priorities, categories, filte
             header={
                 <div className="flex items-center justify-between">
                     <h2 className="page-title">{isClient ? 'My tickets' : 'Tickets'}</h2>
-                    {isClient && (
+                    {user.role !== 'agent' && (
                         <Link
                             href={route('tickets.create')}
                             className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"

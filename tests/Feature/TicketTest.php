@@ -29,7 +29,7 @@ class TicketTest extends TestCase
                 'description' => 'It does not print.',
                 'category' => 'technical',
             ])
-            ->assertRedirect(route('tickets.index'));
+            ->assertRedirect();
 
         $this->assertDatabaseHas('tickets', [
             'title' => 'Printer broken',
@@ -45,14 +45,6 @@ class TicketTest extends TestCase
         $this->actingAs($this->clientUser())
             ->post(route('tickets.store'), ['category' => 'not-a-category'])
             ->assertSessionHasErrors(['title', 'description', 'category']);
-    }
-
-    public function test_admins_and_agents_cannot_create_tickets(): void
-    {
-        $data = ['title' => 'Test', 'description' => 'Test', 'category' => 'technical'];
-
-        $this->actingAs($this->admin())->post(route('tickets.store'), $data)->assertForbidden();
-        $this->actingAs($this->agent())->post(route('tickets.store'), $data)->assertForbidden();
     }
 
     public function test_a_client_only_sees_their_own_tickets(): void
@@ -266,4 +258,36 @@ class TicketTest extends TestCase
 
         $this->assertModelMissing($ticket);
     }
+
+    public function test_the_admin_can_create_a_ticket_for_an_existing_client(): void
+{
+    $admin = $this->admin();
+    $client = \App\Models\Client::factory()->create();
+
+    $this->actingAs($admin)->post(route('tickets.store'), [
+        'client_id'   => $client->id,
+        'title'       => 'Phone request',
+        'description' => 'Client called about an invoice.',
+        'category'    => 'billing',
+    ]);
+
+    $this->assertDatabaseHas('tickets', [
+        'title'       => 'Phone request',
+        'client_id'   => $client->id,
+        'created_by'  => $admin->id,
+        'assigned_to' => null,
+    ]);
+}
+
+public function test_agents_cannot_create_tickets(): void
+{
+    $this->actingAs($this->agent())
+        ->post(route('tickets.store'), [
+            'client_id'   => \App\Models\Client::factory()->create()->id,
+            'title'       => 'Test',
+            'description' => 'Test',
+            'category'    => 'technical',
+        ])
+        ->assertForbidden();
+}
 }

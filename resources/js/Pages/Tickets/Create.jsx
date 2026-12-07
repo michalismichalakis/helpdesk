@@ -7,8 +7,9 @@ import { Head, useForm, router, Link } from '@inertiajs/react';
 
 const label = (value) => value.charAt(0).toUpperCase() + value.slice(1).replace('_', ' ');
 
-export default function Create({ categories }) {
+export default function Create({ categories, clients }) {
     const { data, setData, post, processing, errors } = useForm({
+        client_id: '',
         title: '',
         description: '',
         category: categories[0],
@@ -30,6 +31,25 @@ export default function Create({ categories }) {
                         ← Back
                     </Link>
                     <form onSubmit={submit} className="card space-y-6">
+                        {clients.length > 0 && (
+                            <div>
+                                <InputLabel htmlFor="client_id" value="Client" />
+                                    <select
+                                        id="client_id"
+                                        className="form-field"
+                                        value={data.client_id}
+                                        onChange={(e) => setData('client_id', e.target.value)}
+                                    >
+                                        <option value="">Select a client…</option>
+                                        {clients.map((c) => (
+                                            <option key={c.id} value={c.id}>
+                                                {c.name}{c.email ? ` (${c.email})` : ''}
+                                            </option>
+                                        ))}
+                                    </select>
+                                <InputError message={errors.client_id} className="mt-2" />
+                            </div>
+                        )}
                         <div>
                             <InputLabel htmlFor="title" value="Title" />
                             <TextInput

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use App\Models\Client;
 
 class TicketController extends Controller
 {
@@ -58,10 +59,15 @@ class TicketController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request)
     {
+        Gate::authorize('create', Ticket::class);
+
         return Inertia::render('Tickets/Create', [
             'categories' => Ticket::CATEGORIES,
+            'clients'    => $request->user()->isClient()
+                ? []
+                : Client::orderBy('name')->get(['id', 'name', 'email']),
         ]);
     }
 
@@ -72,24 +78,28 @@ class TicketController extends Controller
     {
         $user = $request->user();
 
-        $ticket = new Ticket($request->validated());
-        $ticket->client_id = $user->client_id;
+        $ticket = new Ticket($request->safe()->only(['title', 'description', 'category']));
         $ticket->created_by = $user->id;
+        $ticket->client_id  = $user->isClient()
+            ? $user->client_id                       
+            : $request->validated('client_id');      
+
         $ticket->save();
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
 
             $ticket->attachments()->create([
-                'user_id' => $user->id,
+                'user_id'       => $user->id,
                 'original_name' => $file->getClientOriginalName(),
-                'path' => $file->store('attachments'),
-                'mime_type' => $file->getMimeType(),
-                'size' => $file->getSize(),
+                'path'          => $file->store('attachments'),
+                'mime_type'     => $file->getMimeType(),
+                'size'          => $file->getSize(),
             ]);
         }
 
-        return redirect()->route('tickets.index')->with('success', "Ticket #{$ticket->id} created.");
+        return redirect()->route('tickets.show', $ticket)
+            ->with('success', "Ticket #{$ticket->id} created.");
     }
 
     /**

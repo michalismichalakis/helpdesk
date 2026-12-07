@@ -33,7 +33,8 @@ class TicketPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->isAdmin()
+            || ($user->isClient() && $user->client_id !== null);
     }
 
     /**
